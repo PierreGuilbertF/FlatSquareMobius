@@ -174,7 +174,7 @@ def gallery(names):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Figure gallery — Flat Square Möbius Strip</title>
-  <meta name="description" content="Figures 3, 6, 7, 8 and 9 of A Four-Phase Construction of a C1 Isometric Embedding of the Flat Square Möbius Strip.">
+  <meta name="description" content="Figures 3, 6, 7, 8 and 9 of A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip.">
   <link rel="canonical" href="{BASE}papers/flat-square-mobius/gallery.html">
   <link rel="stylesheet" href="../../styles.css">
   {MATHJAX}

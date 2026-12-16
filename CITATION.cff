@@ -1,13 +1,23 @@
 cff-version: 1.2.0
 message: "If you use this repository, please cite the associated paper."
-title: "A FOUR-PHASE CONSTRUCTION OF A C1 ISOMETRIC EMBEDDING OF THE FLAT SQUARE MÖBIUS STRIP"
+title: "A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip"
 authors:
   - family-names: "Guilbert"
     given-names: "Pierre"
     orcid: "https://orcid.org/0009-0002-1582-4435"
-year: 2026
 repository-code: "https://github.com/PierreGuilbertF/FlatSquareMobius"
 date-released: 2026-12-16
 url: "https://pierreguilbertf.github.io/FlatSquareMobius/papers/flat-square-mobius/"
-doi: 10.5281/zenodo.25292862
 license: MIT
+preferred-citation:
+  type: generic
+  title: "A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip"
+  authors:
+    - family-names: "Guilbert"
+      given-names: "Pierre"
+      orcid: "https://orcid.org/0009-0002-1582-4435"
+  year: 2026
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.25292862
+  url: "https://doi.org/10.5281/zenodo.25292862"

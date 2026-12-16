@@ -143,7 +143,7 @@ Everything is written to `results/paper/`:
 | Table 3, defect after each corrugation | `tables/table_3.md`, `table_3.tex` | `flatmobius_jet`, `scripts/paper_tables.py` |
 | Numbers quoted in Section 6.3 | `tables/quoted_numbers.md` | `flatmobius_jet`, `test_stage_jet` |
 
-Figures 1, 2, 4 and 5 are illustrations or third-party images and are not produced here. The `.tex` tables use `booktabs`. The raw experiments (JSON with every step and every curve, CSV of the sweep) are in `results/experiments/`.
+Figures 1, 2, 4 and 5 are illustrations or third-party images and are not produced here. The `.tex` tables use `booktabs`. The reproduction script writes the raw experiments (JSON with every step and every curve, CSV of the sweep) to `results/experiments/`.
 
 The figures are rendered at $2400 \times 1800$ with a transparent background; `python3 scripts/build_site.py` writes the web-size copies of `figures/` and refreshes the gallery of the website.
 
@@ -218,20 +218,20 @@ You may reuse, redistribute, and adapt them with appropriate attribution.
 
 Suggested attribution for an unchanged figure:
 
-> Figure reproduced from Guilbert, P. (2026). A FOUR-PHASE CONSTRUCTION OF A C1 ISOMETRIC EMBEDDING OF THE FLAT SQUARE MÖBIUS STRIP. Zenodo. https://doi.org/10.5281/zenodo.25292862. CC BY 4.0.
+> Figure reproduced from Guilbert, P. (2026). A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip. Zenodo. https://doi.org/10.5281/zenodo.25292862. CC BY 4.0.
 
-For an adapted figure, replace **“reproduced”** with **“adapted”**. The Hévéa images of Figure 1 of the paper are not part of this repository.
+For an adapted figure, replace **“reproduced”** with **“adapted”**. The Hévéa images in Figure 1 retain the licenses stated in the paper.
 
 ## Citation
 
 If you use the code, figures, or numerical experiments from this repository, please cite the associated paper:
 
-> Guilbert, P. (2026). A FOUR-PHASE CONSTRUCTION OF A C1 ISOMETRIC EMBEDDING OF THE FLAT SQUARE MÖBIUS STRIP. Zenodo. https://doi.org/10.5281/zenodo.25292862
+> Guilbert, P. (2026). A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip. Zenodo. https://doi.org/10.5281/zenodo.25292862
 
 ```bibtex
 @misc{Guilbert2026FlatSquareMobius,
   author    = {Guilbert, Pierre},
-  title     = {{A FOUR-PHASE CONSTRUCTION OF A C1 ISOMETRIC EMBEDDING OF THE FLAT SQUARE MÖBIUS STRIP}},
+  title     = {{A Four-Phase Construction of a $C^1$ Isometric Embedding of the Flat Square M{\"o}bius Strip}},
   year      = {2026},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.25292862},
