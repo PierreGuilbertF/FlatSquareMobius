@@ -201,6 +201,8 @@ build/figures/flatmobius_figures out/ --only stage    # initial | phases | stage
 **A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip** 
 Pierre Guilbert, 2026.
 
+DOI: [10.5281/zenodo.25292862](https://doi.org/10.5281/zenodo.25292862)
+
 Publication website:
 
 - [Abstract and citation](https://pierreguilbertf.github.io/FlatSquareMobius/papers/flat-square-mobius/)
@@ -216,24 +218,24 @@ You may reuse, redistribute, and adapt them with appropriate attribution.
 
 Suggested attribution for an unchanged figure:
 
-> Figure reproduced from P. Guilbert, 
-> _A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip_, 2026. 
-> CC BY 4.0.
+> Figure reproduced from Guilbert, P. (2026). A FOUR-PHASE CONSTRUCTION OF A C1 ISOMETRIC EMBEDDING OF THE FLAT SQUARE MÖBIUS STRIP. Zenodo. https://doi.org/10.5281/zenodo.25292862. CC BY 4.0.
 
 For an adapted figure, replace **“reproduced”** with **“adapted”**. The Hévéa images of Figure 1 of the paper are not part of this repository.
 
 ## Citation
 
-If you use the code, figures, or numerical experiments from this repository, please cite the associated paper.
+If you use the code, figures, or numerical experiments from this repository, please cite the associated paper:
+
+> Guilbert, P. (2026). A FOUR-PHASE CONSTRUCTION OF A C1 ISOMETRIC EMBEDDING OF THE FLAT SQUARE MÖBIUS STRIP. Zenodo. https://doi.org/10.5281/zenodo.25292862
 
 ```bibtex
 @misc{Guilbert2026FlatSquareMobius,
-  author = {Pierre Guilbert},
-  title  = {A Four-Phase Construction of a {$C^1$} Isometric Embedding
-            of the Flat Square {M\"obius} Strip},
-  year   = {2026},
-  note   = {Preprint},
-  url    = {https://pierreguilbertf.github.io/FlatSquareMobius/papers/flat-square-mobius/}
+  author    = {Guilbert, Pierre},
+  title     = {{A FOUR-PHASE CONSTRUCTION OF A C1 ISOMETRIC EMBEDDING OF THE FLAT SQUARE MÖBIUS STRIP}},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25292862},
+  url       = {https://doi.org/10.5281/zenodo.25292862}
 }
 ```
 
