@@ -1,26 +1,12 @@
-// flatmobius_figures: renders the figures of the article to PNG files with a
-// transparent background.
+// flatmobius_figures: renders the figures of the article as PNG files (transparent
+// background) and PLY meshes for a web viewer.
 //
 //   flatmobius_figures [output_dir] [--only initial|phases|stage|ply]
+//                      [--width L] [--radius R] [--margin DELTA] [--order 3012]
+//                      [--first-frequency N --ratio r | --frequencies N0,N1,N2,N3]
 //
-// output_dir defaults to <project root>/figures (set at build time). Existing
-// files are overwritten at every run.
-//
-// Files written in output_dir:
-//   initial.png                 the initial strictly short Mobius band
-//   psi0.png ... psi3.png       one corrugation of the initial band per phase
-//   stage.png                   the stage of namespace jet after its four waves,
-//                               full view, with the square shown by the first
-//                               zoom
-//   stage_zoom_01.png ...       the same stage on smaller and smaller squares
-//                               around one point, down to the last wave, each
-//                               with the square shown by the next zoom
-//   ply/stage.ply, ply/stage_zoom_01.ply ...
-//                               the same views as light binary PLY meshes for a
-//                               web viewer (vertex colors, orientation of the
-//                               PNG, squares drawn as red/green bands); --only
-//                               ply writes only these
-// All parameters live in cpp/include/configuration.h (namespaces figures, jet).
+// The options override the band and the stage of configuration.h. Existing files in
+// output_dir are overwritten. stage_zooms.json indexes the zoom levels.
 
 #include "configuration.h"
 #include "corrugation.h"
@@ -84,8 +70,20 @@ GridMesh MeshFromPoints(const std::vector<Eigen::Vector3d> &points, int nu, int 
   return mesh;
 }
 
+// Band and stage settings: configuration.h, overridden by the command line.
+struct Setup {
+  double width = configuration::mobius_width;
+  double radius = configuration::mobius_radius;
+  double margin = configuration::jet::margin;
+  std::array<int, 4> order = configuration::jet::order;
+  std::array<double, 4> frequencies = configuration::jet::frequencies;
+  // Zooms stop once the last wave has fewer ripples than this across the square.
+  double last_ripples = configuration::figures::cascade_last_ripples;
+};
+Setup g_setup;
+
 Mobius InitialBand() {
-  return Mobius(configuration::mobius_width, configuration::mobius_radius);
+  return Mobius(g_setup.width, g_setup.radius);
 }
 
 GridMesh InitialMesh() {
@@ -99,12 +97,11 @@ GridMesh InitialMesh() {
   return MeshFromPoints(points, nu, nv);
 }
 
-// Stage whose first wave is the single corrugation psi_j of the initial band,
-// with amplitude sqrt(phase_rho * w_j) and frequency phase_frequencies[j].
+// Stage made of the single corrugation psi_j, applied to the initial band.
 stage_point::Parameters SinglePhaseParameters(int j) {
   namespace fig = configuration::figures;
   stage_point::Parameters P{fig::phase_rho, {}, configuration::phase_s,
-                            configuration::mobius_width, configuration::mobius_radius};
+                            g_setup.width, g_setup.radius};
   P.order[0] = j;
   P.frequency[0] = fig::phase_frequencies[j];
   int slot = 1;
@@ -118,11 +115,11 @@ stage_point::Parameters SinglePhaseParameters(int j) {
 
 stage_point::Parameters JetParameters() {
   stage_point::Parameters P{configuration::jet::rho, {}, configuration::phase_s,
-                            configuration::mobius_width, configuration::mobius_radius};
-  P.margin = configuration::jet::margin;
+                            g_setup.width, g_setup.radius};
+  P.margin = g_setup.margin;
   for (int k = 0; k < 4; ++k) {
-    P.frequency[k] = configuration::jet::frequencies[k];
-    P.order[k] = configuration::jet::order[k];
+    P.frequency[k] = g_setup.frequencies[k];
+    P.order[k] = g_setup.order[k];
   }
   return P;
 }
@@ -136,10 +133,9 @@ stage_point::PointSample EvaluateJet(const stage_point::Parameters &P, double u,
 
 Eigen::Vector3d Vector(const double x[3]) { return {x[0], x[1], x[2]}; }
 
-// Surface `k` (0 = initial, k = after wave k) of the jet stage on a grid over
-// the window [u0, u1] x [v0, v1], with exact normals. Positions are taken
-// relative to `origin` in double precision, so that tiny windows keep their
-// detail in single precision.
+// Grid of surface k (0 = initial band, k = after wave k) over [u0, u1] x [v0, v1],
+// with exact normals. Positions are relative to `origin`, so tiny windows keep
+// their precision in single precision.
 GridMesh StageMesh(const stage_point::Parameters &P, int k, int nu, int nv, double u0, double u1,
                    double v0, double v1, const Eigen::Vector3d &origin) {
   GridMesh mesh;
@@ -172,9 +168,8 @@ struct PlyMesh {
   size_t Vertices() const { return position.size() / 3; }
 };
 
-// World -> PLY coordinates: the rotation of the camera of the PNG (so that the
-// default view of a viewer matches the image), then centered and scaled so
-// that the largest extent of the grid mesh is 2.
+// Maps world coordinates to PLY ones: camera rotation of the PNG, then centered
+// and scaled so the mesh has extent 2.
 struct PlyFrame {
   Eigen::Matrix3d rotation;
   Eigen::Vector3d center;
@@ -227,9 +222,8 @@ void AddGrid(PlyMesh &ply, const GridMesh &mesh, const PlyFrame &frame,
     }
 }
 
-// Band of half-width `half` along a curve of the surface, given by points,
-// unit normals and unit tangents (relative world coordinates), laid at
-// +offset and -offset along the normal so that it shows from both sides.
+// Ribbon of half-width `half` along a curve, offset by +/- offset along the normal
+// so that it is visible from both sides.
 void AddStrip(PlyMesh &ply, const PlyFrame &frame, const std::vector<Eigen::Vector3d> &point,
               const std::vector<Eigen::Vector3d> &normal, const std::vector<Eigen::Vector3d> &tangent,
               double half, double offset, const std::array<uint8_t, 3> &color) {
@@ -296,7 +290,7 @@ public:
     settings_.supersample = configuration::figures::supersample;
     settings_.color = configuration::figures::color;
 
-    // The framing is shared by every figure so they can be compared directly.
+    // All full views share this framing.
     initial_ = InitialMesh();
     camera_ = FitCamera({&initial_}, configuration::figures::tilt, configuration::figures::spin,
                         settings_.width, settings_.height, configuration::figures::margin);
@@ -322,9 +316,7 @@ public:
 
   void Phases() {
     std::cout << "Single corrugations: rho = " << configuration::figures::phase_rho << '\n';
-    // The ripples run along v for psi_0..psi_2 (oscillation across the strip)
-    // and along u for psi_3 (oscillation along the loop), so the grid is
-    // refined in the oscillation direction.
+    // Refine the grid along the oscillation direction.
     for (int j = 0; j < 4; ++j) {
       const auto start = Clock::now();
       const int resolved = int(std::ceil(configuration::figures::samples_per_period *
@@ -346,18 +338,17 @@ public:
     for (int k = 0; k < 4; ++k)
       std::cout << " psi" << P.order[k] << " (N = " << P.frequency[k] << ")";
     std::cout << '\n';
-    // Outputs of the former grid stage.
+    // Remove the files of the former grid stage.
     for (int k = 1; k <= 4; ++k)
       std::filesystem::remove(options_.directory / ("stage_" + std::to_string(k) + ".png"));
 
-    // Gradient of the phase of wave k (1-based) at (., v).
+    // Gradient of the phase of wave k (1-based).
     auto gradient = [&](int k, double v) {
       const int j = P.order[k - 1];
       return j == 3 ? Eigen::Vector2d(0.0, 1.0)
                     : Eigen::Vector2d(1.0, P.s * std::cos(M_PI * v + 2.0 * M_PI * j / 3.0));
     };
-    // Camera relative to the tangent frame (d/du, normal x d/du, normal),
-    // seen from the side of -normal when `flip`.
+    // Camera in the tangent frame (d/du, normal x d/du, normal); `flip` views from -normal.
     auto camera = [&](const GridMesh &mesh, const stage_point::SurfaceSample &x, bool flip) {
       const Eigen::Vector3d e1 = Vector(x.ju).normalized();
       const Eigen::Vector3d normal = (flip ? -1.0 : 1.0) * e1.cross(Vector(x.jv)).normalized();
@@ -368,12 +359,8 @@ public:
                        settings_.height, fig::margin);
     };
 
-    // Zoom levels: squares of physical side sigma around a center, sigma
-    // divided by cascade_factor at each level. A level shows the waves whose
-    // ripples span at least cascade_min_pixels; the finer ones are sub-pixel
-    // and are left out (their exact normals would only alias). The waves
-    // longer than sigma are smooth on the square, which is sized on that
-    // smooth surface. Each image outlines the square of the next level.
+    // Zoom levels: squares of side sigma, divided by cascade_factor per level.
+    // Waves finer than a pixel are left out; waves longer than the square only bend it.
     struct Level {
       double sigma, u0, du, v0, dv;
       int smooth, shown, intervals[2];
@@ -389,9 +376,7 @@ public:
       std::vector<Level> levels;
       long visible; // fewest preview pixels of a square, over the levels
     };
-    // Square of `next` drawn on a mesh over [u0, u0 + du] x [v0, v0 + dv],
-    // and the border of that mesh when `border`, with the same colors: the
-    // sides u = const in the first color, v = const in the second.
+    // Outlines the square of `next` on a mesh; `border` also outlines the mesh itself.
     auto outlined = [&](const Level *next, double u0, double du, double v0, double dv,
                         bool border) {
       RenderSettings settings = settings_;
@@ -403,10 +388,8 @@ public:
       if (border) settings.outlines.push_back({{0.0, 1.0, 0.0, 1.0}, 2.0 * fig::outline_width});
       return settings;
     };
-    // Writes ply/<name>.ply: the grid mesh of surface k over [u0, u0 + du] x
-    // [v0, v0 + dv], seen as in the PNG (rotation), with the square of `next`
-    // and, when `border`, the border of the mesh, as bands: sides u = const
-    // red, sides v = const green.
+    // Writes ply/<name>.ply: the mesh of surface k, with the outlines as bands
+    // (u = const red, v = const green).
     std::filesystem::create_directories(options_.directory / "ply");
     auto ExportPly = [&](const std::string &name, const stage_point::Parameters &Q,
                          const GridMesh &mesh, const std::array<float, 9> &rotation, int k,
@@ -422,7 +405,7 @@ public:
       const std::array<uint8_t, 3> red = {byte(colors[0][0]), byte(colors[0][1]), byte(colors[0][2])},
                                    green = {byte(colors[1][0]), byte(colors[1][1]),
                                             byte(colors[1][2])};
-      // Segment of the parameter square with m intervals, on surface k.
+      // Side of the parameter square with m intervals, on surface k.
       auto side = [&](double ua, double va, double ub, double vb, int m,
                       const std::array<uint8_t, 3> &color) {
         std::vector<Eigen::Vector3d> point, normal, tangent;
@@ -468,8 +451,7 @@ public:
     };
     auto plan = [&](double uc, double vc) {
       Plan result{uc, vc, EvaluateJet(P, uc, vc)};
-      // Physical period of wave k at the center: 1 / (N |grad psi|_g), g the
-      // metric of the surface before the wave.
+      // Physical period of wave k at the center: 1 / (N |grad psi|), in the metric before the wave.
       for (int k = 1; k <= 4; ++k) {
         const auto &before = result.center.surface[k - 1];
         Eigen::Matrix2d g;
@@ -489,9 +471,7 @@ public:
         level.dv = std::min(1.0, sigma / Vector(reference.jv).norm());
         level.u0 = std::clamp(uc - 0.5 * level.du, 0.0, 1.0 - level.du);
         level.v0 = std::clamp(vc - 0.5 * level.dv, 0.0, 1.0 - level.dv);
-        // Ripples of each wave across the square. They are counted in the
-        // parameters, as the image is framed on the smooth surface: on the
-        // steep walls of the unresolved folds, the ripples are even narrower.
+        // Ripples of each wave across the square, counted in the parameters.
         double ripples[5][2] = {};
         level.shown = 0;
         for (int k = 1; k <= 4; ++k) {
@@ -501,7 +481,7 @@ public:
           level.ripples[k] = std::max(ripples[k][0], ripples[k][1]);
           if (settings_.width / level.ripples[k] >= fig::cascade_min_pixels) level.shown = k;
         }
-        if (level.ripples[4] < fig::cascade_last_ripples) break;
+        if (level.ripples[4] < g_setup.last_ripples) break;
         for (int axis = 0; axis < 2; ++axis) {
           double most = 1.0;
           for (int k = 1; k <= level.shown; ++k) most = std::max(most, ripples[k][axis]);
@@ -515,10 +495,7 @@ public:
                                Vector(result.center.surface[level.shown].position));
         levels.push_back(std::move(level));
       }
-      // The next square may be hidden by a fold, depending on the camera: of
-      // the tangent frames of the smooth and of the shown surface at the
-      // center, seen from either side, keep the one showing most of the
-      // square (counted on a small preview).
+      // A fold can hide the next square: keep the camera that shows most of it on a preview.
       result.visible = std::numeric_limits<long>::max();
       for (size_t l = 0; l < levels.size(); ++l) {
         Level &level = levels[l];
@@ -530,7 +507,7 @@ public:
         preview.width = settings_.width / 4;
         preview.height = settings_.height / 4;
         preview.supersample = 1;
-        preview.outlines[0].width = std::max(1.0, fig::outline_width / 4);
+        preview.outlines[0].width = std::max(1.0, fig::selection_outline_width / 4);
         long most = -1;
         for (int frame : {level.smooth, level.shown})
           for (bool flip : {false, true}) {
@@ -551,10 +528,7 @@ public:
       return result;
     };
 
-    // The center is moved by fractions of a period of the second wave (the
-    // first across u), far below the scale of the zooms where it shows,
-    // until every square is visible: inside a curl of that wave, the next
-    // squares can be hidden from every side.
+    // Move the center slightly until every square is visible.
     auto start = Clock::now();
     Plan best{};
     best.visible = -1;
@@ -571,15 +545,14 @@ public:
     for (int k = 1; k <= 4; ++k) std::cout << " psi" << P.order[k - 1] << " " << best.periods[k];
     std::cout << '\n';
 
-    // Full view, with the square of the first zoom. Same rule as the zooms,
-    // with the periods taken at the center and full_min_pixels. Ripples over
-    // [0, 1]: N for psi_3 along v, N along u and at most s N along v for
-    // psi_0..psi_2.
+    // Full view with the square of the first zoom.
+    int full_shown = 0;
     {
       start = Clock::now();
       int shown = 0;
       for (int k = 1; k <= 4; ++k)
         if (best.periods[k] * camera_.scale >= fig::full_min_pixels) shown = k;
+      full_shown = shown;
       double ripples[2] = {1.0, 1.0};
       for (int k = 1; k <= shown; ++k) {
         const bool longitudinal = P.order[k - 1] == 3;
@@ -642,6 +615,123 @@ public:
                   true);
       }
     }
+    WriteZoomIndex(P, best.u, best.v, best.periods, full_shown, best.levels.size(),
+                   [&](size_t l, double &sigma, double window[4], int &smooth, int &shown,
+                       const double *&ripples) {
+                     const Level &level = best.levels[l];
+                     sigma = level.sigma;
+                     window[0] = level.u0;
+                     window[1] = level.du;
+                     window[2] = level.v0;
+                     window[3] = level.dv;
+                     smooth = level.smooth;
+                     shown = level.shown;
+                     ripples = level.ripples;
+                   });
+  }
+
+  // Writes stage_zooms.json: file names, window and status of each wave per level.
+  // Statuses: "corrugation" (visible ripples), "bend" (drawn, too few ripples),
+  // "too_fine" (not drawn).
+  template <class Fetch>
+  void WriteZoomIndex(const stage_point::Parameters &P, double u, double v, const double *periods,
+                      int full_shown, size_t levels, Fetch level) {
+    namespace fig = configuration::figures;
+    const auto path = options_.directory / "stage_zooms.json";
+    std::ofstream json(path);
+    json << std::setprecision(10);
+    auto quote = [](const std::string &s) { return "\"" + s + "\""; };
+    auto png = [&](const std::string &name) {
+      return options_.png ? ",\n      \"png\": " + quote(name + ".png") : std::string();
+    };
+    auto ply = [&](const std::string &name) {
+      return options_.ply ? ",\n      \"ply\": " + quote("ply/" + name + ".ply") : std::string();
+    };
+    auto state = [&](int k, int shown, double ripples) {
+      if (k > shown) return "too_fine";
+      return ripples >= fig::corrugation_min_ripples ? "corrugation" : "bend";
+    };
+    auto zoom_name = [](size_t l) {
+      char name[32];
+      std::snprintf(name, sizeof(name), "stage_zoom_%02zu", l);
+      return std::string(name);
+    };
+    auto wave = [&](int k, const char *status, double ripples, double pixels) {
+      const int j = P.order[k - 1];
+      std::ostringstream out;
+      out << std::setprecision(10) << "{\"wave\": " << k << ", \"phase\": \"psi" << j
+          << "\", \"frequency\": " << P.frequency[k - 1] << ", \"status\": \"" << status
+          << "\", \"ripples_across_square\": " << ripples
+          << ", \"pixels_per_ripple\": " << pixels << "}";
+      return out.str();
+    };
+
+    json << "{\n  \"description\": \"Zoom levels of the stage figures: file names, parameter window "
+            "and visibility of each wave (see 'status' in notes)\",\n";
+    json << "  \"notes\": {\n"
+         << "    \"corrugation\": \"wave drawn with at least " << fig::corrugation_min_ripples
+         << " ripples across the square: the corrugation seen at this level\",\n"
+         << "    \"bend\": \"wave drawn with fewer ripples across the square: it only bends and "
+            "tilts the surface\",\n"
+         << "    \"too_fine\": \"ripples below the pixel threshold: wave left out of the figure\",\n"
+         << "    \"pixels_per_ripple\": \"zooms: image width divided by the ripples across the "
+            "square, a wave is drawn from " << fig::cascade_min_pixels
+         << " px; full view: physical period at the center times the camera scale, drawn from "
+         << fig::full_min_pixels << " px\",\n"
+         << "    \"outlines\": \"red: sides u = const, green: sides v = const; they delimit the "
+            "next zoom (and the border of the window on the zooms)\"\n  },\n";
+    json << "  \"stage\": {\"rho\": " << P.rho << ", \"margin\": " << P.margin
+         << ", \"phase_slope_s\": " << P.s << ", \"band_width_L\": " << g_setup.width
+         << ", \"band_radius_R\": " << g_setup.radius << ", \"zoom_center_uv\": [" << u << ", "
+         << v << "], \"cascade_factor\": " << fig::cascade_factor << ", \"waves\": [\n";
+    for (int k = 1; k <= 4; ++k) {
+      const int j = P.order[k - 1];
+      json << "    {\"wave\": " << k << ", \"phase\": \"psi" << j
+           << "\", \"frequency\": " << P.frequency[k - 1]
+           << ", \"physical_period_at_center\": " << periods[k] << ", \"ripples_run_along\": "
+           << (j == 3 ? "\"v (along the loop)\"" : "\"u (across the strip, tilted by s)\"") << "}"
+           << (k < 4 ? "," : "") << "\n";
+    }
+    json << "  ]},\n  \"views\": [\n";
+
+    // Full view: ripples over the whole band.
+    json << "    {\n      \"level\": 0,\n      \"name\": \"stage\"" << png("stage") << ply("stage")
+         << ",\n      \"kind\": \"full view\",\n      \"square_side\": null"
+         << ",\n      \"window_u\": [0, 1],\n      \"window_v\": [0, 1]"
+         << ",\n      \"outlines_next_zoom\": " << (levels ? quote(zoom_name(1)) : "null")
+         << ",\n      \"waves\": [\n";
+    for (int k = 1; k <= 4; ++k) {
+      // Ripples over [0, 1]: frequency N for every wave.
+      const double ripples = P.frequency[k - 1];
+      const double pixels = periods[k] * camera_.scale;
+      json << "        " << wave(k, state(k, full_shown, ripples), ripples, pixels)
+           << (k < 4 ? "," : "") << "\n";
+    }
+    json << "      ]\n    }";
+
+    for (size_t l = 0; l < levels; ++l) {
+      double sigma, window[4];
+      int smooth, shown;
+      const double *ripples;
+      level(l, sigma, window, smooth, shown, ripples);
+      const std::string name = zoom_name(l + 1);
+      json << ",\n    {\n      \"level\": " << l + 1 << ",\n      \"name\": " << quote(name)
+           << png(name) << ply(name) << ",\n      \"kind\": \"zoom\",\n      \"square_side\": "
+           << sigma << ",\n      \"window_u\": [" << window[0] << ", " << window[0] + window[1]
+           << "],\n      \"window_v\": [" << window[2] << ", " << window[2] + window[3]
+           << "],\n      \"outlines_next_zoom\": "
+           << (l + 1 < levels ? quote(zoom_name(l + 2)) : "null")
+           << ",\n      \"waves_longer_than_the_square\": " << smooth
+           << ",\n      \"waves\": [\n";
+      for (int k = 1; k <= 4; ++k) {
+        const double pixels = ripples[k] > 0 ? settings_.width / ripples[k] : 0.0;
+        json << "        " << wave(k, state(k, shown, ripples[k]), ripples[k], pixels)
+             << (k < 4 ? "," : "") << "\n";
+      }
+      json << "      ]\n    }";
+    }
+    json << "\n  ]\n}\n";
+    std::cout << "  " << path.string() << '\n';
   }
 
   void Run() {
@@ -660,23 +750,83 @@ private:
   Camera camera_{};
 };
 
+constexpr const char *kUsage =
+    "Usage: flatmobius_figures [output_dir] [--only initial|phases|stage|ply]\n"
+    "         [--width L] [--radius R] [--margin DELTA] [--order 3012|0123|...]\n"
+    "         [--frequencies N0,N1,N2,N3 | --first-frequency N --ratio r] [--last-ripples K]\n"
+    "  --order gives the phase applied by each wave, in order of application.\n"
+    "  --first-frequency/--ratio set the frequencies N r^k (k = 0..3) of the waves in order\n"
+    "  of application; the wave carrying psi_3 takes the half-integer floor(N r^k) + 1/2.";
+
+std::array<int, 4> ParseOrder(const std::string &text) {
+  std::array<int, 4> order{};
+  std::array<bool, 4> seen{};
+  if (text.size() != 4) throw std::invalid_argument("--order expects a permutation of 0123");
+  for (int k = 0; k < 4; ++k) {
+    const int j = text[k] - '0';
+    if (j < 0 || j > 3 || seen[j])
+      throw std::invalid_argument("--order expects a permutation of 0123");
+    seen[j] = true;
+    order[k] = j;
+  }
+  return order;
+}
+
 Options ParseArguments(int argc, char **argv) {
   Options options;
+  double first = 0.0, ratio = 0.0;
+  bool explicit_frequencies = false;
   for (int i = 1; i < argc; ++i) {
     const std::string argument = argv[i];
-    if (argument == "--only" && i + 1 < argc) {
+    const bool has_value = i + 1 < argc;
+    if (argument == "--only" && has_value) {
       options.only = argv[++i];
       if (options.only != "initial" && options.only != "phases" && options.only != "stage" &&
           options.only != "ply")
         throw std::invalid_argument("--only expects initial, phases, stage or ply");
       options.png = options.only != "ply";
+    } else if (argument == "--width" && has_value) {
+      g_setup.width = std::stod(argv[++i]);
+    } else if (argument == "--radius" && has_value) {
+      g_setup.radius = std::stod(argv[++i]);
+    } else if (argument == "--margin" && has_value) {
+      g_setup.margin = std::stod(argv[++i]);
+    } else if (argument == "--last-ripples" && has_value) {
+      g_setup.last_ripples = std::stod(argv[++i]);
+    } else if (argument == "--order" && has_value) {
+      g_setup.order = ParseOrder(argv[++i]);
+    } else if (argument == "--first-frequency" && has_value) {
+      first = std::stod(argv[++i]);
+    } else if (argument == "--ratio" && has_value) {
+      ratio = std::stod(argv[++i]);
+    } else if (argument == "--frequencies" && has_value) {
+      std::stringstream list(argv[++i]);
+      std::string item;
+      for (int k = 0; k < 4; ++k) {
+        if (!std::getline(list, item, ','))
+          throw std::invalid_argument("--frequencies expects four comma-separated values");
+        g_setup.frequencies[k] = std::stod(item);
+      }
+      explicit_frequencies = true;
     } else if (!argument.empty() && argument[0] != '-') {
       options.directory = argument;
     } else {
-      throw std::invalid_argument("Usage: flatmobius_figures [output_dir] "
-                                  "[--only initial|phases|stage|ply]");
+      throw std::invalid_argument(kUsage);
     }
   }
+  if (first > 0.0 || ratio > 0.0) {
+    if (explicit_frequencies || first <= 0.0 || ratio <= 0.0)
+      throw std::invalid_argument("--first-frequency and --ratio go together, without --frequencies");
+    for (int k = 0; k < 4; ++k) {
+      double value = first * std::pow(ratio, k);
+      if (g_setup.order[k] == 3) value = std::floor(value) + 0.5;
+      g_setup.frequencies[k] = value;
+    }
+  }
+  // psi_3 needs a half-integer frequency.
+  for (int k = 0; k < 4; ++k)
+    if (g_setup.order[k] == 3 && std::fmod(g_setup.frequencies[k], 1.0) != 0.5)
+      throw std::invalid_argument("The wave carrying psi_3 needs a half-integer frequency");
   return options;
 }
 

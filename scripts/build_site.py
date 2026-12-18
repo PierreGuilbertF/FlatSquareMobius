@@ -6,7 +6,8 @@
 Run scripts/reproduce_paper.sh first. For every figure of FIGURES_DIR this script
 
 * writes a web-size copy in figures/ and in docs/papers/flat-square-mobius/figures/
-  (PNG: composited on white and halved in size; SVG: copied as is);
+  (PNG: composited on white and halved in size; SVG: copied as is); the JSON indexes
+  of FIGURES_DIR are copied as they are;
 * regenerates docs/papers/flat-square-mobius/gallery.html and docs/sitemap.xml.
 
 Standard library only (the PNG codec below handles the 8-bit RGBA files written by
@@ -216,6 +217,10 @@ def main():
     for file in files:
         web_copy(file, destinations)
         print("web copy:", file.name)
+    for index in source.glob("*.json"):
+        for destination in destinations:
+            shutil.copyfile(index, destination / index.name)
+        print("copy:", index.name)
     gallery(sorted(p.stem for p in files))  # file names follow the figure numbers
     sitemap()
     print(f"Wrote {len(files)} figures, gallery.html and sitemap.xml")

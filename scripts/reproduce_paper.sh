@@ -12,6 +12,7 @@
 #   figures/figure_07_psi{0..3}.png            Figure 7
 #   figures/figure_08_full_strip.png           Figure 8
 #   figures/figure_09_zoom_{1..8}.png          Figure 9
+#   figures/stage_zooms.json                   zoom levels, figure names and wave status
 #   tables/table_2.{md,tex}, table_3.{md,tex}  Tables 2 and 3
 #   tables/quoted_numbers.md                   numbers quoted in Section 6.3
 #
@@ -57,6 +58,7 @@ echo "== figures 7, 8, 9"
 for j in 0 1 2 3; do cp "$RAW/psi$j.png" "$OUT/figures/figure_07_psi$j.png"; done
 cp "$RAW/stage.png" "$OUT/figures/figure_08_full_strip.png"
 for k in 1 2 3 4 5 6 7 8; do cp "$RAW/stage_zoom_0$k.png" "$OUT/figures/figure_09_zoom_$k.png"; done
+cp "$RAW/stage_zooms.json" "$OUT/figures/stage_zooms.json"
 
 # 3. Figures 3 and 6: analytic, standard-library Python.
 echo "== figures 3 and 6"

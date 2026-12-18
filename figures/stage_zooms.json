@@ -1,0 +1,179 @@
+{
+  "description": "Zoom levels of the stage figures: file names, parameter window and visibility of each wave (see 'status' in notes)",
+  "notes": {
+    "corrugation": "wave drawn with at least 3 ripples across the square: the corrugation seen at this level",
+    "bend": "wave drawn with fewer ripples across the square: it only bends and tilts the surface",
+    "too_fine": "ripples below the pixel threshold: wave left out of the figure",
+    "pixels_per_ripple": "zooms: image width divided by the ripples across the square, a wave is drawn from 24 px; full view: physical period at the center times the camera scale, drawn from 6 px",
+    "outlines": "red: sides u = const, green: sides v = const; they delimit the next zoom (and the border of the window on the zooms)"
+  },
+  "stage": {"rho": 1, "margin": 0.03, "phase_slope_s": 0.25, "band_width_L": 0.12, "band_radius_R": 0.08, "zoom_center_uv": [0.3700052083, 0.75], "cascade_factor": 12, "waves": [
+    {"wave": 1, "phase": "psi3", "frequency": 400.5, "physical_period_at_center": 0.00143335004, "ripples_run_along": "v (along the loop)"},
+    {"wave": 2, "phase": "psi0", "frequency": 120000, "physical_period_at_center": 9.997966586e-07, "ripples_run_along": "u (across the strip, tilted by s)"},
+    {"wave": 3, "phase": "psi1", "frequency": 36000000, "physical_period_at_center": 1.599662191e-08, "ripples_run_along": "u (across the strip, tilted by s)"},
+    {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "physical_period_at_center": 7.159739669e-11, "ripples_run_along": "u (across the strip, tilted by s)"}
+  ]},
+  "views": [
+    {
+      "level": 0,
+      "name": "stage",
+      "png": "stage.png",
+      "ply": "ply/stage.ply",
+      "kind": "full view",
+      "square_side": null,
+      "window_u": [0, 1],
+      "window_v": [0, 1],
+      "outlines_next_zoom": "stage_zoom_01",
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "corrugation", "ripples_across_square": 400.5, "pixels_per_ripple": 11.16462452},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "too_fine", "ripples_across_square": 120000, "pixels_per_ripple": 0.007787598265},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "too_fine", "ripples_across_square": 36000000, "pixels_per_ripple": 0.0001246006015},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "too_fine", "ripples_across_square": 1.08e+10, "pixels_per_ripple": 5.576851628e-07}
+      ]
+    },
+    {
+      "level": 1,
+      "name": "stage_zoom_01",
+      "png": "stage_zoom_01.png",
+      "ply": "ply/stage_zoom_01.ply",
+      "kind": "zoom",
+      "square_side": 0.03,
+      "window_u": [0.2450052083, 0.4950052083],
+      "window_v": [0.7238701765, 0.7761298235],
+      "outlines_next_zoom": "stage_zoom_02",
+      "waves_longer_than_the_square": 0,
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "corrugation", "ripples_across_square": 20.9299886, "pixels_per_ripple": 114.6680032},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "too_fine", "ripples_across_square": 30000, "pixels_per_ripple": 0.08},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "too_fine", "ripples_across_square": 9000000, "pixels_per_ripple": 0.0002666666667},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "too_fine", "ripples_across_square": 2700000000, "pixels_per_ripple": 8.888888889e-07}
+      ]
+    },
+    {
+      "level": 2,
+      "name": "stage_zoom_02",
+      "png": "stage_zoom_02.png",
+      "ply": "ply/stage_zoom_02.ply",
+      "kind": "zoom",
+      "square_side": 0.0025,
+      "window_u": [0.3595885417, 0.380421875],
+      "window_v": [0.7478225147, 0.7521774853],
+      "outlines_next_zoom": "stage_zoom_03",
+      "waves_longer_than_the_square": 0,
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "bend", "ripples_across_square": 1.744165716, "pixels_per_ripple": 1376.016039},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "too_fine", "ripples_across_square": 2500, "pixels_per_ripple": 0.96},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "too_fine", "ripples_across_square": 750000, "pixels_per_ripple": 0.0032},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "too_fine", "ripples_across_square": 225000000, "pixels_per_ripple": 1.066666667e-05}
+      ]
+    },
+    {
+      "level": 3,
+      "name": "stage_zoom_03",
+      "png": "stage_zoom_03.png",
+      "ply": "ply/stage_zoom_03.ply",
+      "kind": "zoom",
+      "square_side": 0.0002083333333,
+      "window_u": [0.3691371535, 0.3708732632],
+      "window_v": [0.7498924579, 0.7501075421],
+      "outlines_next_zoom": "stage_zoom_04",
+      "waves_longer_than_the_square": 1,
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "bend", "ripples_across_square": 0.08614125388, "pixels_per_ripple": 27861.21506},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "too_fine", "ripples_across_square": 208.3331615, "pixels_per_ripple": 11.5200095},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "too_fine", "ripples_across_square": 62499.94845, "pixels_per_ripple": 0.03840003167},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "too_fine", "ripples_across_square": 18749984.54, "pixels_per_ripple": 0.0001280001056}
+      ]
+    },
+    {
+      "level": 4,
+      "name": "stage_zoom_04",
+      "png": "stage_zoom_04.png",
+      "ply": "ply/stage_zoom_04.ply",
+      "kind": "zoom",
+      "square_side": 1.736111111e-05,
+      "window_u": [0.3699328704, 0.3700775462],
+      "window_v": [0.7499910382, 0.7500089618],
+      "outlines_next_zoom": "stage_zoom_05",
+      "waves_longer_than_the_square": 1,
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "bend", "ripples_across_square": 0.007178437823, "pixels_per_ripple": 334334.5807},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "corrugation", "ripples_across_square": 17.36109679, "pixels_per_ripple": 138.240114},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "too_fine", "ripples_across_square": 5208.329038, "pixels_per_ripple": 0.46080038},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "too_fine", "ripples_across_square": 1562498.711, "pixels_per_ripple": 0.001536001267}
+      ]
+    },
+    {
+      "level": 5,
+      "name": "stage_zoom_05",
+      "png": "stage_zoom_05.png",
+      "ply": "ply/stage_zoom_05.ply",
+      "kind": "zoom",
+      "square_side": 1.446759259e-06,
+      "window_u": [0.3699991802, 0.3700112365],
+      "window_v": [0.7499992532, 0.7500007468],
+      "outlines_next_zoom": "stage_zoom_06",
+      "waves_longer_than_the_square": 1,
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "bend", "ripples_across_square": 0.0005982031519, "pixels_per_ripple": 4012014.969},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "bend", "ripples_across_square": 1.446758066, "pixels_per_ripple": 1658.881368},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "too_fine", "ripples_across_square": 434.0274198, "pixels_per_ripple": 5.52960456},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "too_fine", "ripples_across_square": 130208.2259, "pixels_per_ripple": 0.0184320152}
+      ]
+    },
+    {
+      "level": 6,
+      "name": "stage_zoom_06",
+      "png": "stage_zoom_06.png",
+      "ply": "ply/stage_zoom_06.ply",
+      "kind": "zoom",
+      "square_side": 1.205632716e-07,
+      "window_u": [0.3700051039, 0.3700053128],
+      "window_v": [0.7499999381, 0.7500000619],
+      "outlines_next_zoom": "stage_zoom_07",
+      "waves_longer_than_the_square": 2,
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "bend", "ripples_across_square": 4.958928263e-05, "pixels_per_ripple": 48397554.32},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "bend", "ripples_across_square": 0.02507365325, "pixels_per_ripple": 95718.00233},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "corrugation", "ripples_across_square": 7.522095974, "pixels_per_ripple": 319.0600078},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "too_fine", "ripples_across_square": 2256.628792, "pixels_per_ripple": 1.063533359}
+      ]
+    },
+    {
+      "level": 7,
+      "name": "stage_zoom_07",
+      "png": "stage_zoom_07.png",
+      "ply": "ply/stage_zoom_07.ply",
+      "kind": "zoom",
+      "square_side": 1.00469393e-08,
+      "window_u": [0.3700052021, 0.3700052146],
+      "window_v": [0.7499999948, 0.7500000052],
+      "outlines_next_zoom": "stage_zoom_08",
+      "waves_longer_than_the_square": 3,
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "bend", "ripples_across_square": 4.129514172e-06, "pixels_per_ripple": 581182168.1},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "bend", "ripples_across_square": 0.001493598209, "pixels_per_ripple": 1606857.845},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "bend", "ripples_across_square": 0.4480794628, "pixels_per_ripple": 5356.192817},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "too_fine", "ripples_across_square": 134.4238388, "pixels_per_ripple": 17.85397606}
+      ]
+    },
+    {
+      "level": 8,
+      "name": "stage_zoom_08",
+      "png": "stage_zoom_08.png",
+      "ply": "ply/stage_zoom_08.ply",
+      "kind": "zoom",
+      "square_side": 8.372449417e-10,
+      "window_u": [0.3700052078, 0.3700052089],
+      "window_v": [0.7499999996, 0.7500000004],
+      "outlines_next_zoom": null,
+      "waves_longer_than_the_square": 3,
+      "waves": [
+        {"wave": 1, "phase": "psi3", "frequency": 400.5, "status": "bend", "ripples_across_square": 3.44126181e-07, "pixels_per_ripple": 6974186018},
+        {"wave": 2, "phase": "psi0", "frequency": 120000, "status": "bend", "ripples_across_square": 0.0001244665174, "pixels_per_ripple": 19282294.14},
+        {"wave": 3, "phase": "psi1", "frequency": 36000000, "status": "bend", "ripples_across_square": 0.03733995523, "pixels_per_ripple": 64274.3138},
+        {"wave": 4, "phase": "psi2", "frequency": 1.08e+10, "status": "corrugation", "ripples_across_square": 11.20198657, "pixels_per_ripple": 214.2477127}
+      ]
+    }
+  ]
+}

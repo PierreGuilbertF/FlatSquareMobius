@@ -1,4 +1,5 @@
 #include "configuration.h"
+#include "curve_families.h"
 #include "stage_jet.h"
 
 #include <algorithm>
@@ -22,27 +23,6 @@
 //   --curves M (lengths of curve families, M Monte Carlo strata per curve)
 //   --json PATH (parameters and results)
 namespace {
-
-// Families of segments of the parameter square, as in the Hevea comparison
-// of meridians, parallels and diagonals: across the band (v fixed), along
-// it (u fixed) and diagonals of slope +1 and -1 (on the double cover).
-struct Family {
-  std::string name;
-  std::vector<JetCurve> curves;
-};
-
-std::vector<Family> CurveFamilies() {
-  std::vector<Family> families = {{"across (v fixed)", {}}, {"along (u fixed)", {}},
-                                  {"diagonal, slope +1", {}}, {"diagonal, slope -1", {}}};
-  for (int k = 0; k < 8; ++k) {
-    families[0].curves.push_back({0.0, k / 8.0, 1.0, 0.0});
-    families[2].curves.push_back({0.0, k / 8.0, 1.0, 1.0});
-    families[3].curves.push_back({0.0, k / 8.0, 1.0, -1.0});
-  }
-  for (int k = 0; k <= 8; ++k)
-    families[1].curves.push_back({k / 8.0, 0.0, 0.0, 1.0});
-  return families;
-}
 
 std::string Number(double x) {
   std::ostringstream out;
@@ -175,13 +155,13 @@ int main(int argc, char **argv) {
               << " ms\n" << std::defaultfloat;
 
     // Curve lengths: relative deviation (L - L*) / L* from the target length.
-    std::vector<Family> families;
+    std::vector<CurveFamily> families;
     std::vector<std::vector<JetCurveLength>> lengths;
     double curve_milliseconds = 0.0;
     if (curve_samples > 0) {
       families = CurveFamilies();
       const auto start = std::chrono::steady_clock::now();
-      for (const Family &family : families)
+      for (const CurveFamily &family : families)
         lengths.push_back(MeasureCurveLengths(parameters, family.curves, curve_samples));
       curve_milliseconds =
           std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
