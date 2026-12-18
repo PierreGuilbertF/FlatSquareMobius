@@ -48,3 +48,11 @@ pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospac
 pre { overflow-x: auto; padding: 1rem 1.2rem; background: #eef2f0; border-left: 3px solid #235d69; }
 .theorem { padding: .2rem 1.2rem; background: #fff; border: 1px solid #ccd4d1; border-left: 3px solid #235d69; }
 .downloads.pending { color: #50616a; }
+
+.strip { margin: 1.5rem 0; }
+.strip img { display: block; width: 100%; height: auto; }
+.strip > a { display: block; max-width: 32rem; margin: 0 auto; }
+.strip > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: .75rem 0; }
+.strip > div a { min-width: 0; }
+.strip figcaption { font-size: .95rem; }
+@media (max-width: 560px) { .strip > div { grid-template-columns: repeat(2, 1fr); } }
