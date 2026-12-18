@@ -36,22 +36,26 @@ CAPTIONS = {
     "figure_03_defect_eigenvalues": (
         "Figure 3", "Eigenvalues of $D_0$ for $R = L = 0.1$. The smaller eigenvalue $\\lambda_1$ ranges "
         "from $0.08706$ to $0.87663$, while $\\lambda_2 = 1 - L^2 = 0.99$ everywhere."),
-    "figure_06_phases": (
-        "Figure 6", "Level curves of the four phases in (19) for $s = 1/4$. The orange curves correspond "
+    "figure_05_phases": (
+        "Figure 5", "Level curves of the four phases in (19) for $s = 1/4$. The orange curves correspond "
         "to level zero for $\\psi_0$, $\\psi_1$ and $\\psi_2$, and to level $1/2$ for $\\psi_3$."),
-    "figure_08_full_strip": (
-        "Figure 8", "The full strip. Only the corrugation associated with $\\psi_3$ is resolved at this "
-        "scale. The coloured outline marks the first patch in Figure 9."),
+    "figure_07_full_strip": (
+        "Figure 7", "The full strip. Only the corrugation associated with $\\psi_3$ is resolved at this "
+        "scale. The coloured outline marks the first patch in Figure 8."),
 }
 for j in range(4):
-    CAPTIONS[f"figure_07_psi{j}"] = (
-        f"Figure 7, $\\psi_{j}$", f"Individual corrugation of the initial embedding $\\phi_0$ for the phase "
+    CAPTIONS[f"figure_06_psi{j}"] = (
+        f"Figure 6, $\\psi_{j}$", f"Individual corrugation of the initial embedding $\\phi_0$ for the phase "
         f"$\\psi_{j}$ in (19).")
+# Phases drawn in each enlargement (stage_zooms.json gives the status of every wave).
+ZOOM_PHASES = ["3", "3", "3", "30", "30", "301", "301", "3012"]
 for k in range(1, 9):
-    CAPTIONS[f"figure_09_zoom_{k}"] = (
-        f"Figure 9, panel {k}", "Successive enlargements, from left to right and top to bottom. Each outline "
-        "marks the next patch, with the length scale divided by 12. The folds of $\\psi_0$, $\\psi_1$ and "
-        "$\\psi_2$ first appear in panels 4, 6 and 8, respectively.")
+    listed = ", ".join(f"$\\psi_{j}$" for j in ZOOM_PHASES[k - 1])
+    CAPTIONS[f"figure_08_zoom_{k}"] = (
+        f"Figure 8, panel {k}", "Successive enlargements by a factor of 12, from left to right and top to bottom. "
+        f"Each outline marks the next patch. Phases drawn here: {listed}; they include corrugations visible "
+        "only as a bend. The corrugations of $\\psi_0$, $\\psi_1$ and $\\psi_2$ are first resolved in "
+        "panels 4, 6 and 8, respectively.")
 
 
 # ------------------------------------------------------------------ PNG codec --
@@ -175,7 +179,7 @@ def gallery(names):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Figure gallery — Flat Square Möbius Strip</title>
-  <meta name="description" content="Figures 3, 6, 7, 8 and 9 of A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip.">
+  <meta name="description" content="Figures 3, 5, 6, 7 and 8 of A Four-Phase Construction of a C¹ Isometric Embedding of the Flat Square Möbius Strip.">
   <link rel="canonical" href="{BASE}papers/flat-square-mobius/gallery.html">
   <link rel="stylesheet" href="../../styles.css">
   {MATHJAX}
@@ -186,7 +190,7 @@ def gallery(names):
     <nav aria-label="Breadcrumb"><a href="../../">Publications</a> · <a href="./">Abstract and citation</a> · <a href="paper.pdf">PDF</a></nav>
     <h1 class="paper-title">Flat Square Möbius Strip</h1>
     <h2>Figure gallery</h2>
-    <p>Browse the {len(cards)} figures computed by this repository, with the captions of the paper. Select an image to view it at full size. Figures 1, 2, 4 and 5 (illustrations and third-party images) are in the paper only.</p>
+    <p>Browse the {len(cards)} figures computed by this repository, with the captions of the paper. Select an image to view it at full size. Figures 1, 2 and 4 (illustrations and third-party images) are in the paper only.</p>
     <p>Figures by Pierre Guilbert, licensed under CC BY 4.0. Please credit the author and paper when reusing or adapting a figure. Web-size copies; <code>scripts/reproduce_paper.sh</code> regenerates the full-resolution originals with a transparent background.</p>
     <div class="figure-grid">
 {chr(10).join(cards)}

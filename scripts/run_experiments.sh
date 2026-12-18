@@ -1,76 +1,41 @@
 #!/usr/bin/env bash
-# Reproduces the numerical experiments of one complete four-wave stage.
+# Reruns the numerical experiments of Section 6 of the paper (about 7 minutes on one GPU).
 #
-#   scripts/run_experiments.sh [BUILD_DIR] [OUTPUT_DIR]
+#   scripts/run_experiments.sh [BUILD_DIR] [OUTPUT_DIR] [--quick]
 #
 # BUILD_DIR   build tree configured with -DFLATMOBIUS_BUILD_CUDA=ON (default: build)
 # OUTPUT_DIR  where the results are written (default: results/experiments)
+# --quick     reduced run for a smoke test; the values then differ from the paper
 #
-# Outputs (JSON = parameters, sampling, defect after each wave, every curve):
-#   stage_rho1_selected.json / .txt   selected stage   (rho 1, delta 0.03)
-#   stage_rho1_previous.json / .txt   previous stage   (rho 1, delta 0.04)
-#   stage_rho05_gentle.json  / .txt   gentle stage     (rho 0.5, delta 0.04)
-#   sampling_convergence.txt          sup ||D|| against the number of samples
-#   sweep_delta_frequencies.csv       margin / frequency-ratio sweep
+# Outputs, one JSON file per question (see experiments/experiments_study.md):
+#   exp1_geometry.json   why R = L = 0.1
+#   exp2_order.json      the 24 orders of the corrugations           (Table 2)
+#   exp3_sweep.json      first frequency, ratio and margin           (Tables 3 and 4)
+#   exp4_final.json      final runs on 2^24 points, curve lengths    (Table 5, Section 6.4)
 #
 # The GPU is chosen with CUDA_VISIBLE_DEVICES, e.g. CUDA_VISIBLE_DEVICES=1.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUILD="${1:-$ROOT/build}"
-OUT="${2:-$ROOT/results/experiments}"
-JET="$BUILD/cu/flatmobius_jet"
-CURVES=1048576 # Monte Carlo strata per curve
+positional=()
+quick=()
+for argument in "$@"; do
+  case "$argument" in
+    --quick) quick=(--quick) ;;
+    -h | --help) sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) positional+=("$argument") ;;
+  esac
+done
+BUILD="${positional[0]:-$ROOT/build}"
+OUT="${positional[1]:-$ROOT/results/experiments}"
+EXPERIMENTS="$BUILD/cu/flatmobius_experiments"
 
-if [[ ! -x "$JET" ]]; then
-  echo "error: $JET not found. Build it first:" >&2
+if [[ ! -x "$EXPERIMENTS" ]]; then
+  echo "error: $EXPERIMENTS not found. Build it first:" >&2
   echo "  cmake -S code -B build -DFLATMOBIUS_BUILD_CUDA=ON && cmake --build build -j" >&2
   exit 1
 fi
 mkdir -p "$OUT"
 
-run_stage() { # name, then the flatmobius_jet arguments
-  local name="$1"
-  shift
-  echo "== $name"
-  "$JET" "$@" --curves "$CURVES" --json "$OUT/$name.json" | tee "$OUT/$name.txt"
-}
-
-# Table 4.1 / 4.2: the three complete stages (defaults of configuration.h = selected).
-run_stage stage_rho1_selected
-run_stage stage_rho1_previous --rho 1 --margin 0.04 --frequencies 200.5 4e4 8e6 1.6e9
-run_stage stage_rho05_gentle --rho 0.5 --margin 0.04 --frequencies 20.5 164 1968 23616
-
-# Convergence of the estimated suprema with the number of low-discrepancy samples.
-echo "== sampling convergence"
-{
-  for n in 4194304 16777216 67108864; do
-    echo "# samples = $n"
-    "$JET" --samples "$n"
-  done
-} | tee "$OUT/sampling_convergence.txt"
-
-# Table 4.3: sweep at rho = 1, frequencies N1 * r^k (k = 0..3), 4.2 M samples.
-# The first wave (psi_3) needs a half-integer frequency, hence N1 = 200.5, 400.5, ...
-echo "== sweep"
-csv="$OUT/sweep_delta_frequencies.csv"
-echo "delta,N1,ratio,sup_defect,mean_defect,min_eig_defect" >"$csv"
-sweep() { # delta N1 ratio
-  local delta="$1" n1="$2" ratio="$3" freqs row
-  freqs="$(awk -v n="$n1" -v r="$ratio" 'BEGIN { for (k = 0; k < 4; ++k) printf "%.17g ", n * r ^ k }')"
-  # shellcheck disable=SC2086
-  row="$("$JET" --rho 1 --margin "$delta" --frequencies $freqs --samples 4194304 |
-    awk -F'\t' '$1 == 4 { print $3 "," $4 "," $5; exit }')"
-  echo "$delta,$n1,$ratio,$row" | tee -a "$csv"
-}
-for delta in 0.02 0.03 0.04; do
-  for ratio in 200 300 400; do sweep "$delta" 200.5 "$ratio"; done
-done
-sweep 0.02 400.5 200
-sweep 0.02 400.5 300
-sweep 0.03 400.5 200
-sweep 0.03 400.5 300
-sweep 0.02 800.5 300
-sweep 0.03 800.5 300
-
+"$EXPERIMENTS" --out "$OUT" ${quick[@]+"${quick[@]}"}
 echo "Results written to $OUT"

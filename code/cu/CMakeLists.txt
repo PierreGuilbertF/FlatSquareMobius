@@ -48,7 +48,7 @@ target_include_directories(flatmobius_jet PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..
 target_link_libraries(flatmobius_jet PRIVATE flatmobius_jet_core)
 
 # Every experiment of the study (geometry, wave order, margin / frequency sweep,
-# final run), written as JSON files.
+# final run), exported as JSON.
 add_executable(flatmobius_experiments main_experiments.cpp)
 target_compile_features(flatmobius_experiments PRIVATE cxx_std_20)
 target_include_directories(flatmobius_experiments PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../cpp/include)

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Figures 3 and 6 of the paper as SVG (Python standard library only).
+"""Figures 3 and 5 of the paper as SVG (Python standard library only).
 
     python3 scripts/paper_figures.py [OUTPUT_DIR]      (default: results/paper/figures)
 
 Figure 3  eigenvalues of the initial metric defect D_0 for R = L = 0.1;
-Figure 6  level curves of the four phases (19) for s = 1/4.
+Figure 5  level curves of the four phases (19) for s = 1/4.
 
 Both use the coordinates of the paper: u along the strip, v across, with the
 identification T(u, v) = (u + 1, 1 - v). (The C++ code swaps the two names.)
-Figures 7, 8 and 9 are rendered by `flatmobius_figures`.
+Figures 6, 7 and 8 are rendered by `flatmobius_figures`.
 """
 import base64
 import math
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Initial band of Section 2.2 (Figure 3) and slope of the phases (Figure 6).
+# Initial band of Section 2.2 (Figure 3) and slope of the phases (Figure 5).
 R_FIG3 = L_FIG3 = 0.1
 S = 0.25
 
@@ -116,7 +116,7 @@ def figure_3(path):
     path.write_text("\n".join(out))
 
 
-# ---------------------------------------------------------------- Figure 6 --
+# ---------------------------------------------------------------- Figure 5 --
 def level_curve(j, level, samples=240):
     """Runs of points (u, v) in the unit square on the level set psi_j = level."""
     runs, run = [], []
@@ -135,7 +135,7 @@ def level_curve(j, level, samples=240):
     return runs
 
 
-def figure_6(path):
+def figure_5(path):
     side, gap, left, top = 220, 55, 55, 55
     width, height = left + 4 * side + 3 * gap + 25, top + side + 70
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
@@ -172,8 +172,8 @@ def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "results/paper/figures"
     out.mkdir(parents=True, exist_ok=True)
     figure_3(out / "figure_03_defect_eigenvalues.svg")
-    figure_6(out / "figure_06_phases.svg")
-    print(f"Wrote Figures 3 and 6 to {out}")
+    figure_5(out / "figure_05_phases.svg")
+    print(f"Wrote Figures 3 and 5 to {out}")
 
 
 if __name__ == "__main__":

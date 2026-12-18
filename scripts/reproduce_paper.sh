@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Regenerates the figures and the tables of the paper.
+# Regenerates the figures, the tables and the numbers of Section 6 of the paper.
 #
 #   scripts/reproduce_paper.sh [--no-build] [--figures-only]
 #
 #   --no-build      reuse the existing build/ directory
-#   --figures-only  skip the GPU experiments (Tables 2 and 3): no CUDA needed
+#   --figures-only  skip the GPU experiments (Tables 2 to 5): no CUDA needed
 #
 # Output, in results/paper/:
 #   figures/figure_03_defect_eigenvalues.svg   Figure 3
-#   figures/figure_06_phases.svg               Figure 6
-#   figures/figure_07_psi{0..3}.png            Figure 7
-#   figures/figure_08_full_strip.png           Figure 8
-#   figures/figure_09_zoom_{1..8}.png          Figure 9
+#   figures/figure_05_phases.svg               Figure 5
+#   figures/figure_06_psi{0..3}.png            Figure 6
+#   figures/figure_07_full_strip.png           Figure 7
+#   figures/figure_08_zoom_{1..8}.png          Figure 8
 #   figures/stage_zooms.json                   zoom levels, figure names and wave status
-#   tables/table_2.{md,tex}, table_3.{md,tex}  Tables 2 and 3
-#   tables/quoted_numbers.md                   numbers quoted in Section 6.3
+#   tables/table_{2,3,4,5}.{md,tex}            Tables 2 to 5
+#   tables/quoted_numbers.md                   numbers quoted in Section 6
 #
-# Figures 1, 2, 4 and 5 are illustrations or third-party images and are not produced here.
+# Figures 1, 2 and 4 are illustrations or third-party images and are not produced here.
 # Tables and quoted numbers are compared with the values printed in the paper.
 # The GPU is chosen with CUDA_VISIBLE_DEVICES, e.g. CUDA_VISIBLE_DEVICES=1.
 set -euo pipefail
@@ -51,24 +51,24 @@ FIGURES="$BUILD/figures/flatmobius_figures"
 
 mkdir -p "$OUT/figures" "$OUT/tables"
 
-# 2. Figures 7, 8, 9: software renderer (CPU only, a few minutes at most).
-echo "== figures 7, 8, 9"
+# 2. Figures 6, 7, 8: software renderer (CPU only, a few minutes at most).
+echo "== figures 6, 7, 8"
 "$FIGURES" "$RAW" --only phases
 "$FIGURES" "$RAW" --only stage
-for j in 0 1 2 3; do cp "$RAW/psi$j.png" "$OUT/figures/figure_07_psi$j.png"; done
-cp "$RAW/stage.png" "$OUT/figures/figure_08_full_strip.png"
-for k in 1 2 3 4 5 6 7 8; do cp "$RAW/stage_zoom_0$k.png" "$OUT/figures/figure_09_zoom_$k.png"; done
+for j in 0 1 2 3; do cp "$RAW/psi$j.png" "$OUT/figures/figure_06_psi$j.png"; done
+cp "$RAW/stage.png" "$OUT/figures/figure_07_full_strip.png"
+for k in 1 2 3 4 5 6 7 8; do cp "$RAW/stage_zoom_0$k.png" "$OUT/figures/figure_08_zoom_$k.png"; done
 cp "$RAW/stage_zooms.json" "$OUT/figures/stage_zooms.json"
 
-# 3. Figures 3 and 6: analytic, standard-library Python.
-echo "== figures 3 and 6"
+# 3. Figures 3 and 5: analytic, standard-library Python.
+echo "== figures 3 and 5"
 python3 "$ROOT/scripts/paper_figures.py" "$OUT/figures"
 
-# 4. Tables 2 and 3: GPU experiments, then formatting.
+# 4. Tables 2 to 5: GPU experiments, then formatting.
 if [[ $experiments -eq 1 ]]; then
-  echo "== experiments (Tables 2 and 3)"
+  echo "== experiments (Tables 2 to 5)"
   "$ROOT/scripts/run_experiments.sh" "$BUILD" "$EXPERIMENTS"
-  echo "== verification (Section 6.3)"
+  echo "== verification (Section 6)"
   "$BUILD/cu/test_stage_jet" | tee "$EXPERIMENTS/verification.txt"
   echo "== tables"
   python3 "$ROOT/scripts/paper_tables.py" "$EXPERIMENTS" "$OUT/tables"

@@ -19,7 +19,7 @@
 #include <tuple>
 #include <vector>
 
-// Runs the experiments of paper/experiments/experiments_study.md and writes them as
+// Runs the experiments of experiments/experiments_study.md and writes them as
 // JSON files: exp1_geometry, exp2_order, exp3_sweep and exp4_final.
 //
 //   flatmobius_experiments [--out DIR] [--device N] [--samples N] [--final-samples N]
